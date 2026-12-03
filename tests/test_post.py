@@ -1,47 +1,30 @@
-import random
-import requests
 import pytest
 import allure
-import logging
+
+from students_api import new_student_data
 
 
 @allure.title("Создание студента")
-def test_create_student():
+def test_create_student(api):
     with allure.step("Создание студента"):
-        number = random.randint(10000, 99999)
-        data = {
-            "email": f"ivan{number}@example.com",
-            "gender": "male",
-            "name": f"Ivan {number}",
-            "phone_no": f"+799900{number}",
-            "status": 1
-        }
-        response = requests.post("http://194.87.126.16/student", json=data, timeout=10)
-        logging.info(f"Ответ сервера: {response.text}")
+        data = new_student_data()
+        response = api.create_student(data)
         assert response.status_code == 200
     with allure.step("Проверка ответа"):
         answer = response.json()
         assert answer["message"] == "Student created successfully"
         assert answer["student"]["name"] == data["name"]
     with allure.step("Удаление"):
-        requests.delete(f"http://194.87.126.16/student/{answer['student']['id']}", timeout=10)
+        api.delete_student(answer["student"]["id"])
 
 
 @allure.title("Без обязательного поля студента создать нельзя")
 @pytest.mark.parametrize("field", ["name", "email", "phone_no", "gender", "status"])
-def test_create_without_field(field):
+def test_create_without_field(api, field):
     with allure.step("Создание студента"):
-        number = random.randint(10000, 99999)
-        data = {
-            "email": f"ivan{number}@example.com",
-            "gender": "male",
-            "name": f"Ivan {number}",
-            "phone_no": f"+799900{number}",
-            "status": 1
-        }
+        data = new_student_data()
         del data[field]
-        response = requests.post("http://194.87.126.16/student", json=data, timeout=10)
-        logging.info(f"Ответ сервера: {response.text}")
+        response = api.create_student(data)
     with allure.step("Проверка ответа"):
         answer = response.json()
         assert answer["status"] == 0

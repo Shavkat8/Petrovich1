@@ -1,11 +1,9 @@
-import requests
 import pytest
 import allure
-import logging
 
 
 @allure.title("Тест меняет студента")
-def test_update_student(student):
+def test_update_student(api, student):
     with allure.step("Изменения студента"):
         data = {
             "name": "New Name",
@@ -14,8 +12,7 @@ def test_update_student(student):
             "status": 0
         }
         for attempt in range(20):
-            response = requests.put(f"http://194.87.126.16/student/{student['id']}", json=data, timeout=10)
-            logging.info(f"Ответ сервера: {response.text}")
+            response = api.update_student(student["id"], data)
             answer = response.json()
             if answer["status"] == 1:
                 break
@@ -24,8 +21,7 @@ def test_update_student(student):
         assert response.status_code == 200
     with allure.step("Повторный запрос студента"):
         for attempt in range(20):
-            response = requests.get(f"http://194.87.126.16/student/{student['id']}", timeout=10)
-            logging.info(f"Ответ сервера: {response.text}")
+            response = api.get_student(student["id"])
             check = response.json()
             if "student" in check and check["student"]["name"] == data["name"]:
                 break
@@ -35,10 +31,9 @@ def test_update_student(student):
         assert check["student"]["status"] == data["status"]
 
 
-
 @allure.title("Тест меняет пол студента")
 @pytest.mark.xfail(reason="После изменения не сохраняется gender")
-def test_update_gender(student):
+def test_update_gender(api, student):
     with allure.step("Изменения студента"):
         data = {
             "name": "New Name",
@@ -47,8 +42,7 @@ def test_update_gender(student):
             "status": 0
         }
         for attempt in range(20):
-            response = requests.put(f"http://194.87.126.16/student/{student['id']}", json=data, timeout=10)
-            logging.info(f"Ответ сервера: {response.text}")
+            response = api.update_student(student["id"], data)
             answer = response.json()
             if answer["status"] == 1:
                 break
@@ -57,8 +51,7 @@ def test_update_gender(student):
         assert response.status_code == 200
     with allure.step("Повторный запрос студента"):
         for attempt in range(20):
-            response = requests.get(f"http://194.87.126.16/student/{student['id']}", timeout=10)
-            logging.info(f"Ответ сервера: {response.text}")
+            response = api.get_student(student["id"])
             check = response.json()
             if "student" in check and check["student"]["name"] == data["name"]:
                 break
