@@ -1,6 +1,7 @@
 import requests
 import pytest
 import allure
+import logging
 
 
 @allure.title("Тест меняет студента")
@@ -14,6 +15,7 @@ def test_update_student(student):
         }
         for attempt in range(20):
             response = requests.put(f"http://194.87.126.16/student/{student['id']}", json=data, timeout=10)
+            logging.info(f"Ответ сервера: {response.text}")
             answer = response.json()
             if answer["status"] == 1:
                 break
@@ -23,6 +25,7 @@ def test_update_student(student):
     with allure.step("Повторный запрос студента"):
         for attempt in range(20):
             response = requests.get(f"http://194.87.126.16/student/{student['id']}", timeout=10)
+            logging.info(f"Ответ сервера: {response.text}")
             check = response.json()
             if "student" in check and check["student"]["name"] == data["name"]:
                 break
@@ -45,6 +48,7 @@ def test_update_gender(student):
         }
         for attempt in range(20):
             response = requests.put(f"http://194.87.126.16/student/{student['id']}", json=data, timeout=10)
+            logging.info(f"Ответ сервера: {response.text}")
             answer = response.json()
             if answer["status"] == 1:
                 break
@@ -54,6 +58,7 @@ def test_update_gender(student):
     with allure.step("Повторный запрос студента"):
         for attempt in range(20):
             response = requests.get(f"http://194.87.126.16/student/{student['id']}", timeout=10)
+            logging.info(f"Ответ сервера: {response.text}")
             check = response.json()
             if "student" in check and check["student"]["name"] == data["name"]:
                 break
