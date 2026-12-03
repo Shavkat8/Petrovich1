@@ -1,5 +1,6 @@
 import requests
 import pytest
+import allure
 
 def test_update_student(student):
     data = {

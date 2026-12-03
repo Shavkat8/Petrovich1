@@ -1,5 +1,6 @@
 import pytest
 import requests
+import allure
 
 
 def test_students_list():

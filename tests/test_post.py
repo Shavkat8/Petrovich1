@@ -1,8 +1,10 @@
 import random
 import requests
 import pytest
+import allure
 
 
+@allure.title("Создание студента")
 def test_create_student():
     number = random.randint(10000, 99999)
     data = {
